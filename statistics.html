@@ -1,0 +1,825 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statistics | Class 9 | Study Extraordinary</title>
+<style>
+:root {
+ --bg:#091322;--panel:#122239;--panel2:#1a304c;
+ --text:#eff6ff;--muted:#a9bad2;--cyan:#55d6ff;
+ --purple:#b99aff;--green:#72e6b0;--orange:#ffca78;
+ --line:#2b4563;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;color:var(--text);font-family:system-ui,Arial,sans-serif;
+ background:radial-gradient(ellipse at top,#1b3858,var(--bg) 68%);
+ min-height:100vh
+}
+header{text-align:center;padding:23px 12px 15px}
+header h1{font-size:clamp(25px,5vw,40px);margin:8px 0}
+header p{color:var(--muted);margin:5px}
+.tag{
+ display:inline-block;background:#183d58;color:var(--cyan);
+ border-radius:30px;padding:6px 12px;font-size:12px
+}
+.app{
+ width:min(1150px,96%);margin:auto auto 25px;
+ display:grid;grid-template-columns:260px 1fr;gap:15px
+}
+.panel{
+ background:linear-gradient(145deg,var(--panel),#0d192a);
+ border:1px solid var(--line);border-radius:17px;
+ box-shadow:0 12px 35px #0005
+}
+.sidebar{padding:15px;align-self:start}
+.sidebar h3{margin:3px 0 12px}
+.progress{height:8px;background:#263a54;border-radius:20px;overflow:hidden;margin:10px 0 15px}
+#progressFill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .3s}
+#sceneList{display:flex;flex-direction:column;gap:6px;max-height:66vh;overflow:auto}
+.sceneBtn{
+ text-align:left;padding:10px;border:1px solid transparent;
+ border-radius:9px;background:#172b43;color:var(--muted);
+ cursor:pointer;font-size:13px
+}
+.sceneBtn.active{border-color:var(--cyan);background:#1d405e;color:white}
+main{padding:17px;min-width:0}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#counter{color:var(--cyan);font-size:13px}
+#sceneTitle{font-size:clamp(21px,4vw,30px);margin:15px 0 6px}
+#sceneSubtitle{color:var(--muted);margin:0 0 15px}
+.visual{
+ min-height:270px;display:grid;place-items:center;padding:12px;
+ border:1px solid #2b496b;border-radius:14px;
+ background:linear-gradient(145deg,#0b192b,#172c47);
+ overflow:hidden
+}
+svg{width:100%;max-width:650px;height:auto}
+.axis{stroke:#a9bad2;stroke-width:2}
+.bar{fill:#55d6ff;stroke:#a9eaff;stroke-width:1}
+.bar2{fill:#b99aff}
+.line{fill:none;stroke:#72e6b0;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.point{fill:#ffca78;stroke:#fff;stroke-width:1}
+.chartText{fill:#edf4ff;font-size:13px}
+.smallText{fill:#a9bad2;font-size:11px}
+#explanation{
+ margin-top:14px;padding:16px;background:#142941;
+ border:1px solid var(--line);border-radius:13px;line-height:1.65
+}
+#explanation h3{margin:0 0 8px;color:var(--cyan)}
+#explanation ul{padding-left:22px}
+.theorem{
+ background:#18384a;border-left:4px solid var(--green);
+ padding:12px;border-radius:8px;margin-top:12px
+}
+.formula{color:var(--orange);font-weight:700;text-align:center;font-size:20px;padding:8px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+button,select{
+ border:1px solid #3a5b7d;border-radius:9px;padding:10px 13px;
+ background:#1b3857;color:white;font:inherit;cursor:pointer
+}
+button:hover{background:#285476}
+button.primary{background:#087ba2;border-color:#35c9f0}
+button:disabled{opacity:.4;cursor:not-allowed}
+.settings{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:13px}
+.settings select{padding:8px}
+#speechStatus{
+ margin-top:12px;min-height:40px;padding:10px 12px;
+ background:#172c44;border-radius:9px;color:var(--muted);
+ font-size:13px;line-height:1.5
+}
+#speechStatus.good{border:1px solid #397e67;color:#a7f1cf}
+#speechStatus.error{border:1px solid #985061;color:#ffb1bd}
+footer{text-align:center;padding:22px 10px 30px;color:var(--muted);line-height:1.8}
+footer strong{color:var(--cyan);letter-spacing:1px}
+@media(max-width:760px){
+ .app{grid-template-columns:1fr}
+ .sidebar{order:2}
+ main{order:1}
+ #sceneList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:260px}
+ .visual{min-height:220px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="tag">CLASS 9 MATHEMATICS</div>
+ <h1>STATISTICS</h1>
+ <p>Discover the story hidden inside data</p>
+</header>
+<div class="app">
+ <aside class="panel sidebar">
+  <h3>Lesson scenes</h3>
+  <div class="progress"><div id="progressFill"></div></div>
+  <div id="sceneList"></div>
+ </aside>
+ <main class="panel">
+  <div class="topline">
+   <span class="tag">STUDY EXTRAORDINARY</span>
+   <span id="counter">Scene 1</span>
+  </div>
+  <h2 id="sceneTitle">Welcome to Statistics</h2>
+  <p id="sceneSubtitle">Let's understand data visually.</p>
+  <div class="visual" id="visual"></div>
+  <section id="explanation"></section>
+  <div class="controls">
+   <button id="previousBtn">◀ Previous</button>
+   <button class="primary" id="playBtn">▶ Play narration</button>
+   <button id="pauseBtn">Ⅱ Pause</button>
+   <button id="restartBtn">↻ Restart</button>
+   <button id="nextBtn">Next ▶</button>
+  </div>
+  <div class="settings">
+   <label for="language">Language:</label>
+   <select id="language">
+    <option value="en">English</option>
+    <option value="bn">বাংলা</option>
+    <option value="hi">हिन्दी</option>
+   </select>
+   <label for="speed">Speed:</label>
+   <select id="speed">
+    <option value=".8">Slow</option>
+    <option value=".95" selected>Normal</option>
+    <option value="1.1">Fast</option>
+   </select>
+  </div>
+  <div id="speechStatus" role="status" aria-live="polite">
+   Select a language and press Play narration.
+  </div>
+ </main>
+</div>
+<footer>
+ <strong>Animation By Pratik Roy</strong><br>
+ Study Extraordinary
+</footer>
+</body>
+</html>
+
+
+<script>
+const scenes = [
+{
+ title:"1. What is Statistics?",
+ subtitle:"The study of collecting, organising and understanding data.",
+ type:"intro",
+ heading:"Statistics makes information meaningful",
+ points:[
+  "Data means facts or observations collected for a purpose.",
+  "Statistics helps us organise and analyse data.",
+  "It helps us understand patterns and make comparisons."
+ ],
+ rule:"Collection → Organisation → Presentation → Analysis → Interpretation",
+ en:"Statistics is a branch of mathematics that helps us understand information. We collect data, organise it, present it, analyse it, and interpret what it tells us.",
+ bn:"পরিসংখ্যান হলো গণিতের একটি শাখা, যা আমাদের তথ্য বুঝতে সাহায্য করে। আমরা তথ্য সংগ্রহ করি, সাজাই, উপস্থাপন করি, বিশ্লেষণ করি এবং তার অর্থ বুঝি।",
+ hi:"सांख्यिकी गणित की एक शाखा है जो हमें जानकारी समझने में मदद करती है। हम आँकड़े एकत्र करते हैं, व्यवस्थित करते हैं, प्रस्तुत करते हैं, उनका विश्लेषण करते हैं और अर्थ समझते हैं।"
+},
+{
+ title:"2. Primary and secondary data",
+ subtitle:"Data can be collected directly or obtained from an existing source.",
+ type:"data",
+ heading:"Two ways to collect data",
+ points:[
+  "Primary data is collected first-hand by the investigator.",
+  "Secondary data is already collected by someone else.",
+  "A secondary source should be reliable."
+ ],
+ rule:"Primary = collected directly • Secondary = collected from an existing source",
+ en:"Primary data is collected directly by the investigator, such as asking classmates their heights. Secondary data is obtained from an existing source, such as a published report.",
+ bn:"প্রাথমিক তথ্য গবেষক নিজে সরাসরি সংগ্রহ করেন, যেমন সহপাঠীদের উচ্চতা জিজ্ঞাসা করা। মাধ্যমিক তথ্য আগে থেকেই অন্য কেউ সংগ্রহ করেছেন, যেমন প্রকাশিত প্রতিবেদন থেকে তথ্য নেওয়া।",
+ hi:"प्राथमिक आँकड़े अन्वेषक स्वयं एकत्र करता है, जैसे सहपाठियों की ऊँचाई पूछना। द्वितीयक आँकड़े पहले से उपलब्ध स्रोत से लिए जाते हैं, जैसे प्रकाशित रिपोर्ट।"
+},
+{
+ title:"3. Raw data, array and range",
+ subtitle:"Arrange observations to make them easier to understand.",
+ type:"range",
+ heading:"From raw data to an array",
+ points:[
+  "Raw data is in its original, unarranged form.",
+  "An array is data arranged in ascending or descending order.",
+  "Range is the highest value minus the lowest value."
+ ],
+ rule:"Range = Highest observation − Lowest observation",
+ en:"Consider the values twelve, eight, twenty, fifteen and ten. In ascending order they become eight, ten, twelve, fifteen and twenty. The range is twenty minus eight, which is twelve.",
+ bn:"বারো, আট, কুড়ি, পনেরো এবং দশ সংখ্যাগুলোকে ঊর্ধ্বক্রমে সাজালে পাই আট, দশ, বারো, পনেরো এবং কুড়ি। পরিসর হলো কুড়ি থেকে আট বিয়োগ, অর্থাৎ বারো।",
+ hi:"बारह, आठ, बीस, पंद्रह और दस को आरोही क्रम में रखने पर आठ, दस, बारह, पंद्रह और बीस मिलता है। परास बीस में से आठ घटाने पर बारह होता है।"
+},
+{
+ title:"4. Frequency distribution",
+ subtitle:"Count how often each observation occurs.",
+ type:"frequency",
+ heading:"Frequency means number of occurrences",
+ points:[
+  "A frequency tells how many times a value occurs.",
+  "A frequency table organises values and their frequencies.",
+  "The sum of all frequencies equals the total observations."
+ ],
+ rule:"Total frequency = Total number of observations",
+ en:"Suppose the data is two, three, three, four, three and two. Two occurs twice, three occurs three times, and four occurs once. These counts are the frequencies.",
+ bn:"ধরা যাক তথ্যগুলো হলো দুই, তিন, তিন, চার, তিন এবং দুই। দুই দুবার, তিন তিনবার এবং চার একবার এসেছে। এই সংখ্যাগুলোই তাদের গণসংখ্যা।",
+ hi:"मान लीजिए आँकड़े हैं दो, तीन, तीन, चार, तीन और दो। दो दो बार, तीन तीन बार और चार एक बार आया है। ये गिनतियाँ उनकी आवृत्तियाँ हैं।"
+},
+{
+ title:"5. Grouped data and class marks",
+ subtitle:"Large data sets can be arranged into class intervals.",
+ type:"classes",
+ heading:"Classes make large data easier to read",
+ points:[
+  "A class interval is a group of observations.",
+  "Class limits are the lower and upper values of a class.",
+  "Class mark is the midpoint of the interval."
+ ],
+ rule:"Class mark = (Lower limit + Upper limit) ÷ 2",
+ en:"For the class interval twenty to thirty, the lower limit is twenty and the upper limit is thirty. The class mark is the midpoint, which is twenty-five.",
+ bn:"বিশ থেকে ত্রিশ শ্রেণি ব্যবধানে নিম্নসীমা বিশ এবং ঊর্ধ্বসীমা ত্রিশ। শ্রেণি চিহ্ন হলো মাঝের মান, অর্থাৎ পঁচিশ।",
+ hi:"बीस से तीस वर्ग अंतराल में निम्न सीमा बीस और उच्च सीमा तीस है। वर्ग चिह्न इनका मध्य मान, यानी पच्चीस है।"
+},
+{
+ title:"6. Bar graph",
+ subtitle:"Compare different categories using separate bars.",
+ type:"bar",
+ heading:"Bar graphs compare categories",
+ points:[
+  "Bars have equal widths.",
+  "Equal gaps are kept between consecutive bars.",
+  "Bar height represents the value or frequency."
+ ],
+ rule:"Separate categories → Bars with gaps",
+ en:"A bar graph compares categories. Here we compare the number of students choosing different subjects. Notice that the bars have equal widths and spaces between them.",
+ bn:"স্তম্ভচিত্র বিভিন্ন শ্রেণির তুলনা করে। এখানে বিভিন্ন বিষয় বেছে নেওয়া শিক্ষার্থীর সংখ্যা তুলনা করা হয়েছে। লক্ষ্য করো, প্রতিটি স্তম্ভের প্রস্থ সমান এবং তাদের মধ্যে ফাঁক রয়েছে।",
+ hi:"दंड आलेख अलग-अलग श्रेणियों की तुलना करता है। यहाँ विभिन्न विषय चुनने वाले विद्यार्थियों की संख्या दिखाई गई है। ध्यान दें कि सभी दंडों की चौड़ाई समान है और उनके बीच अंतर है।"
+},
+{
+ title:"7. Histogram",
+ subtitle:"Continuous class intervals are represented by adjoining rectangles.",
+ type:"hist",
+ heading:"A histogram has no gaps",
+ points:[
+  "It represents continuous grouped data.",
+  "Class intervals are on the horizontal axis.",
+  "Frequencies are on the vertical axis.",
+  "Consecutive rectangles touch each other."
+ ],
+ rule:"Continuous intervals → Rectangles without gaps",
+ en:"A histogram represents continuous grouped data. The class intervals are on the horizontal axis and frequencies are on the vertical axis. The rectangles touch each other.",
+ bn:"আয়তলেখ ধারাবাহিক শ্রেণিবদ্ধ তথ্য দেখায়। অনুভূমিক অক্ষে শ্রেণি ব্যবধান এবং উল্লম্ব অক্ষে গণসংখ্যা থাকে। আয়তক্ষেত্রগুলোর মধ্যে কোনো ফাঁক থাকে না।",
+ hi:"आयतचित्र सतत वर्गीकृत आँकड़ों को दर्शाता है। क्षैतिज अक्ष पर वर्ग अंतराल और ऊर्ध्वाधर अक्ष पर आवृत्तियाँ होती हैं। आयतों के बीच कोई खाली जगह नहीं होती।"
+},
+{
+ title:"8. Unequal class widths",
+ subtitle:"The area of each histogram rectangle must represent frequency.",
+ type:"unequal",
+ heading:"Adjust the heights",
+ points:[
+  "Unequal class widths need adjusted rectangle heights.",
+  "Choose the smallest class width as the standard width.",
+  "Adjusted height = frequency ÷ class width × standard width."
+ ],
+ rule:"Adjusted height = (Frequency ÷ Class width) × Standard width",
+ en:"When class widths are unequal, using the raw frequencies as heights can mislead us. We adjust the heights so that the areas of the rectangles remain proportional to the frequencies.",
+ bn:"শ্রেণির প্রস্থ সমান না হলে সরাসরি গণসংখ্যাকে উচ্চতা হিসেবে ব্যবহার করলে ভুল ধারণা হতে পারে। তাই আয়তক্ষেত্রের ক্ষেত্রফল যেন গণসংখ্যার সমানুপাতিক থাকে, সেইভাবে উচ্চতা সংশোধন করি।",
+ hi:"जब वर्गों की चौड़ाई समान नहीं होती, तो सीधे आवृत्ति को ऊँचाई मानना भ्रामक हो सकता है। इसलिए आयतों की ऊँचाई समायोजित करते हैं ताकि उनका क्षेत्रफल आवृत्ति के समानुपाती रहे।"
+},
+{
+ title:"9. Frequency polygon",
+ subtitle:"Plot class marks against frequencies and join the points.",
+ type:"polygon",
+ heading:"A graph made from connected points",
+ points:[
+  "Find the class mark of every interval.",
+  "Plot class marks on the horizontal axis.",
+  "Plot frequencies on the vertical axis.",
+  "Join the points with straight line segments."
+ ],
+ rule:"Plot (Class mark, Frequency)",
+ en:"A frequency polygon is drawn by plotting each class mark against its frequency and joining the points with straight lines. We add zero-frequency points before and after the classes to complete it.",
+ bn:"গণসংখ্যা বহুভুজ আঁকতে প্রতিটি শ্রেণি চিহ্নের বিপরীতে গণসংখ্যা বসিয়ে বিন্দুগুলোকে সরলরেখা দিয়ে যুক্ত করি। সম্পূর্ণ করতে প্রথম ও শেষ শ্রেণির বাইরে শূন্য গণসংখ্যার বিন্দু যোগ করি।",
+ hi:"आवृत्ति बहुभुज बनाने के लिए प्रत्येक वर्ग चिह्न के सामने उसकी आवृत्ति का बिंदु बनाते हैं और बिंदुओं को सीधी रेखाओं से जोड़ते हैं। इसे पूरा करने के लिए शुरुआत और अंत में शून्य आवृत्ति वाले बिंदु जोड़ते हैं।"
+},
+{
+ title:"10. Mean",
+ subtitle:"The arithmetic average of observations.",
+ type:"mean",
+ heading:"Mean is the total divided by the count",
+ points:[
+  "Add all observations.",
+  "Count the observations.",
+  "Divide the sum by the number of observations."
+ ],
+ rule:"Mean = Sum of observations ÷ Number of observations",
+ en:"For the values four, six, eight and ten, the sum is twenty-eight. There are four observations. Divide twenty-eight by four. The mean is seven.",
+ bn:"চার, ছয়, আট এবং দশের যোগফল আটাশ। মোট চারটি পর্যবেক্ষণ আছে। আটাশকে চার দিয়ে ভাগ করলে গড় সাত হয়।",
+ hi:"चार, छह, आठ और दस का योग अट्ठाईस है। कुल चार प्रेक्षण हैं। अट्ठाईस को चार से भाग देने पर माध्य सात मिलता है।"
+},
+{
+ title:"11. Median",
+ subtitle:"Find the middle value after arranging the data.",
+ type:"median",
+ heading:"Median depends on the middle position",
+ points:[
+  "Arrange observations in ascending or descending order.",
+  "For odd n, take the middle observation.",
+  "For even n, take the mean of the two middle observations."
+ ],
+ rule:"Odd n: (n + 1) ÷ 2 position • Even n: average of n/2 and (n/2 + 1) positions",
+ en:"To find the median, first arrange the observations. If there are five values, choose the third value. If there are six values, take the average of the third and fourth values.",
+ bn:"মধ্যমা বের করতে প্রথমে তথ্যগুলো সাজাও। পাঁচটি মান থাকলে তৃতীয় মানটি নিতে হবে। ছয়টি মান থাকলে তৃতীয় ও চতুর্থ মানের গড় নিতে হবে।",
+ hi:"माध्यिका निकालने के लिए पहले आँकड़ों को क्रम में रखें। पाँच मान हों तो तीसरा मान लें। छह मान हों तो तीसरे और चौथे मान का औसत लें।"
+},
+{
+ title:"12. Mode",
+ subtitle:"The value that occurs most frequently.",
+ type:"mode",
+ heading:"Mode identifies the most common value",
+ points:[
+  "Count the frequency of each observation.",
+  "Find the observation with the greatest frequency.",
+  "That observation is the mode."
+ ],
+ rule:"Mode = Observation with the maximum frequency",
+ en:"Consider two, three, three, four, three and five. The number three occurs three times, more than any other number. Therefore, the mode is three.",
+ bn:"দুই, তিন, তিন, চার, তিন এবং পাঁচের মধ্যে তিন সংখ্যাটি তিনবার এসেছে, যা অন্য যেকোনো সংখ্যার চেয়ে বেশি। তাই প্রচুরক হলো তিন।",
+ hi:"दो, तीन, तीन, चार, तीन और पाँच में तीन सबसे अधिक, यानी तीन बार आया है। इसलिए बहुलक तीन है।"
+},
+{
+ title:"13. Revision and completion",
+ subtitle:"You have explored the main ideas of Statistics.",
+ type:"summary",
+ heading:"The chapter in one view",
+ points:[
+  "Data can be collected and organised.",
+  "Graphs help us present and compare data.",
+  "Mean, median and mode describe central tendency.",
+  "Choose the correct method for each question."
+ ],
+ rule:"Understand the data → Choose the method → Calculate carefully",
+ en:"You have completed this Statistics lesson. Remember how to organise data, draw graphs, and calculate mean, median and mode. Practise the textbook questions and show your working clearly.",
+ bn:"তুমি পরিসংখ্যানের এই পাঠ শেষ করেছ। তথ্য সাজানো, গ্রাফ আঁকা এবং গড়, মধ্যমা ও প্রচুরক নির্ণয় মনে রাখো। পাঠ্যবইয়ের প্রশ্ন অনুশীলন করো এবং সমাধানের ধাপ পরিষ্কারভাবে লেখো।",
+ hi:"आपने सांख्यिकी का यह पाठ पूरा कर लिया है। आँकड़ों को व्यवस्थित करना, आलेख बनाना और माध्य, माध्यिका तथा बहुलक निकालना याद रखें। पाठ्यपुस्तक के प्रश्नों का अभ्यास करें और हल के चरण स्पष्ट लिखें।"
+}
+];
+</script>
+
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+
+function svgElement(tag,attrs={},textValue=""){
+ const el=document.createElementNS(NS,tag);
+ Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));
+ if(textValue) el.textContent=textValue;
+ return el;
+}
+
+function makeChart(type){
+ const svg=svgElement("svg",{viewBox:"0 0 620 350",role:"img"});
+ const add=(tag,attrs,text)=>svg.appendChild(svgElement(tag,attrs,text));
+ const label=(x,y,t,cls="chartText")=>
+  add("text",{x,y,class:cls},t);
+
+ function axes(){
+  add("line",{x1:65,y1:285,x2:575,y2:285,class:"axis"});
+  add("line",{x1:65,y1:285,x2:65,y2:35,class:"axis"});
+ }
+
+ if(type==="intro"){
+  add("rect",{x:100,y:90,width:420,height:155,rx:18,fill:"#183b57",stroke:"#55d6ff","stroke-width":2});
+  label(310,130,"DATA","chartText");
+  label(310,175,"↓","chartText");
+  label(310,205,"INFORMATION","chartText");
+  label(310,320,"Statistics turns observations into understanding","smallText");
+ }
+ else if(type==="data"){
+  [0,1,2].forEach(i=>{
+   add("rect",{x:95+i*150,y:100,width:115,height:110,rx:12,fill:i===1?"#493c72":"#17445d",stroke:i===1?"#b99aff":"#55d6ff","stroke-width":2});
+   label(152+i*150,145,["COLLECT","RECORD","USE"][i]);
+   label(152+i*150,175,["1","2","3"][i],"smallText");
+  });
+  label(310,270,"Direct collection  •  Existing sources","smallText");
+ }
+ else if(type==="range"){
+  axes();
+  const vals=[8,10,12,15,20];
+  vals.forEach((v,i)=>{
+   const x=95+i*100;
+   add("circle",{cx:x,cy:190,r:10,fill:"#55d6ff"});
+   label(x,220,String(v));
+  });
+  add("line",{x1:95,y1:145,x2:495,y2:145,stroke:"#ffca78","stroke-width":3});
+  label(95,120,"Lowest = 8");
+  label(495,120,"Highest = 20");
+  label(300,320,"Range = 20 − 8 = 12");
+ }
+ else if(type==="frequency"){
+  axes();
+  const values=[2,3,4],freq=[2,3,1];
+  values.forEach((v,i)=>{
+   const x=145+i*145;
+   add("rect",{x:x-24,y:285-freq[i]*48,width:48,height:freq[i]*48,rx:5,class:"bar"});
+   label(x,310,String(v));
+   label(x,270-freq[i]*48,String(freq[i]));
+  });
+  label(310,335,"Observation","smallText");
+  label(25,35,"Frequency","smallText");
+ }
+ else if(type==="classes"){
+  axes();
+  const ranges=["10–20","20–30","30–40","40–50"];
+  ranges.forEach((t,i)=>{
+   const x=125+i*115;
+   add("rect",{x:x-35,y:150,width:70,height:70,rx:7,fill:"#1c536a",stroke:"#55d6ff","stroke-width":2});
+   label(x,190,t);
+   label(x,245,["15","25","35","45"][i],"smallText");
+  });
+  label(310,320,"Class marks are the midpoints","smallText");
+ }
+ else if(type==="bar"){
+  axes();
+  const vals=[12,18,10,15];
+  const names=["Math","Science","English","Social"];
+  vals.forEach((v,i)=>{
+   const x=120+i*115;
+   add("rect",{x:x-27,y:285-v*9,width:54,height:v*9,rx:4,class:"bar"});
+   label(x,310,names[i],"smallText");
+   label(x,270-v*9,String(v));
+  });
+  label(310,335,"Categories have gaps between bars","smallText");
+ }
+ else if(type==="hist"){
+  axes();
+  const vals=[4,8,12,6,3];
+  vals.forEach((v,i)=>{
+   const x=70+i*100;
+   add("rect",{x,y:285-v*13,width:100,height:v*13,class:"bar"});
+   label(x+50,310,`${i*10}–${(i+1)*10}`,"smallText");
+   label(x+50,270-v*13,String(v));
+  });
+  label(310,335,"Continuous intervals • No gaps","smallText");
+ }
+ else if(type==="unequal"){
+  axes();
+  const vals=[3.5,10,10,20,20,15,2.67];
+  const widths=[55,55,55,55,55,55,85];
+  let x=68;
+  vals.forEach((v,i)=>{
+   add("rect",{x,y:285-v*8,width:widths[i],height:v*8,fill:i===6?"#b99aff":"#55d6ff",stroke:"#c9f2ff","stroke-width":1});
+   label(x+widths[i]/2,310,String(i+1),"smallText");
+   x+=widths[i];
+  });
+  label(310,335,"Adjusted heights preserve proportional areas","smallText");
+ }
+ else if(type==="polygon"){
+  axes();
+  const pts=[[95,245],[195,190],[295,90],[395,170],[495,225]];
+  const poly=pts.map(p=>p.join(",")).join(" ");
+  add("polyline",{points:poly,class:"line"});
+  pts.forEach(([x,y],i)=>{
+   add("circle",{cx:x,cy:y,r:7,class:"point"});
+   label(x,y-15,String([2,5,8,5,2][i]));
+  });
+  label(310,325,"Class marks →","smallText");
+ }
+ else if(type==="mean"){
+  axes();
+  const vals=[4,6,8,10];
+  vals.forEach((v,i)=>{
+   const x=130+i*115;
+   add("circle",{cx:x,cy:170,r:12,fill:"#55d6ff"});
+   label(x,210,String(v));
+  });
+  add("line",{x1:130,y1:250,x2:475,y2:250,stroke:"#ffca78","stroke-width":3,"stroke-dasharray":"6 5"});
+  label(310,285,"Average = 7","chartText");
+  label(310,325,"4 + 6 + 8 + 10 = 28","smallText");
+ }
+ else if(type==="median"){
+  axes();
+  const vals=[2,4,6,8,10];
+  vals.forEach((v,i)=>{
+   const x=105+i*100;
+   add("circle",{cx:x,cy:175,r:18,fill:i===2?"#b99aff":"#1d7898",stroke:"#d8f4ff","stroke-width":2});
+   label(x,181,String(v));
+  });
+  label(305,240,"Middle value = 6","chartText");
+  label(310,320,"The observations are arranged first","smallText");
+ }
+ else if(type==="mode"){
+  axes();
+  const vals=[1,3,2,4,1];
+  vals.forEach((v,i)=>{
+   const x=105+i*100;
+   add("rect",{x:x-23,y:285-v*38,width:46,height:v*38,rx:5,fill:i===3?"#b99aff":"#55d6ff"});
+   label(x,310,String([2,3,4,5,6][i]));
+   label(x,270-v*38,String(v));
+  });
+  label(310,335,"The tallest bar has the greatest frequency","smallText");
+ }
+ else if(type==="summary"){
+  const labels=["DATA","GRAPHS","MEAN","MEDIAN","MODE"];
+  labels.forEach((t,i)=>{
+   const x=70+i*105;
+   add("rect",{x,y:125,width:90,height:85,rx:10,fill:i===2?"#493c72":"#17445d",stroke:i===2?"#b99aff":"#55d6ff","stroke-width":2});
+   label(x+45,172,t,"chartText");
+  });
+  label(310,280,"Understand • Represent • Analyse","smallText");
+ }
+ else{
+  return makeChart("intro");
+ }
+
+ return svg;
+}
+</script>
+
+<script>
+let current=0;
+let playing=false;
+let token=0;
+let activeUtterance=null;
+let voiceTimer=null;
+
+const byId=id=>document.getElementById(id);
+const langNames={en:"English",bn:"Bengali",hi:"Hindi"};
+
+function status(message,type=""){
+ const box=byId("speechStatus");
+ box.textContent=message;
+ box.className=type;
+}
+
+function cancelSpeech(){
+ token++;
+ if(voiceTimer){
+  clearInterval(voiceTimer);
+  voiceTimer=null;
+ }
+ if("speechSynthesis" in window){
+  window.speechSynthesis.cancel();
+ }
+ activeUtterance=null;
+}
+
+function render(){
+ const s=scenes[current];
+ byId("sceneTitle").textContent=s.title;
+ byId("sceneSubtitle").textContent=s.subtitle;
+ byId("counter").textContent=`Scene ${current+1} of ${scenes.length}`;
+ byId("progressFill").style.width=
+  `${(current+1)/scenes.length*100}%`;
+
+ const visual=byId("visual");
+ visual.innerHTML="";
+ visual.appendChild(makeChart(s.type));
+
+ const explanation=byId("explanation");
+ explanation.innerHTML="";
+
+ const heading=document.createElement("h3");
+ heading.textContent=s.heading;
+ explanation.appendChild(heading);
+
+ const list=document.createElement("ul");
+ s.points.forEach(p=>{
+  const li=document.createElement("li");
+  li.textContent=p;
+  list.appendChild(li);
+ });
+ explanation.appendChild(list);
+
+ const rule=document.createElement("div");
+ rule.className="theorem";
+ rule.textContent=s.rule;
+ explanation.appendChild(rule);
+
+ document.querySelectorAll(".sceneBtn").forEach((b,i)=>{
+  b.classList.toggle("active",i===current);
+ });
+
+ byId("previousBtn").disabled=current===0;
+ byId("nextBtn").disabled=current===scenes.length-1;
+}
+
+function buildList(){
+ const list=byId("sceneList");
+ list.innerHTML="";
+ scenes.forEach((s,i)=>{
+  const b=document.createElement("button");
+  b.className="sceneBtn";
+  b.textContent=s.title;
+  b.addEventListener("click",()=>selectScene(i));
+  list.appendChild(b);
+ });
+}
+
+function selectedLanguage(){
+ return byId("language").value;
+}
+
+function findVoice(language){
+ if(!("speechSynthesis" in window)) return null;
+
+ const voices=window.speechSynthesis.getVoices();
+ const matches=voices.filter(v=>
+  v.lang.toLowerCase().startsWith(language)
+ );
+ if(!matches.length) return null;
+
+ const preferred={
+  en:["en-in","en-gb","en-us"],
+  bn:["bn-in","bn-bd"],
+  hi:["hi-in"]
+ }[language]||[];
+
+ for(const prefix of preferred){
+  const found=matches.find(v=>
+   v.lang.toLowerCase().startsWith(prefix)
+  );
+  if(found) return found;
+ }
+ return matches[0];
+}
+
+function startNarration(){
+ if(!("speechSynthesis" in window)){
+  playing=false;
+  status("This browser does not support speech narration.","error");
+  return;
+ }
+
+ cancelSpeech();
+ playing=true;
+ byId("playBtn").textContent="▶ Playing...";
+ status("Preparing the selected language voice…");
+
+ const myToken=token;
+ const language=selectedLanguage();
+ let attempts=0;
+
+ function checkVoice(){
+  if(myToken!==token||!playing) return;
+
+  const voice=findVoice(language);
+  attempts++;
+
+  if(voice){
+   if(voiceTimer){
+    clearInterval(voiceTimer);
+    voiceTimer=null;
+   }
+   speakScene(voice,language,myToken);
+   return;
+  }
+
+  if(attempts>=40){
+   if(voiceTimer){
+    clearInterval(voiceTimer);
+    voiceTimer=null;
+   }
+   playing=false;
+   byId("playBtn").textContent="▶ Play narration";
+   status(
+    `No ${langNames[language]} voice is available on this device. Enable a matching voice in your device text-to-speech settings. No other language will be substituted.`,
+    "error"
+   );
+  }
+ }
+
+ checkVoice();
+ if(myToken===token&&playing){
+  voiceTimer=setInterval(checkVoice,150);
+ }
+}
+
+function speakScene(voice,language,myToken){
+ if(myToken!==token||!playing) return;
+
+ const utterance=new SpeechSynthesisUtterance(
+  scenes[current][language]
+ );
+ activeUtterance=utterance;
+ utterance.voice=voice;
+ utterance.lang=voice.lang;
+ utterance.rate=Number(byId("speed").value);
+ utterance.pitch=1;
+ utterance.volume=1;
+
+ utterance.onstart=()=>{
+  if(myToken!==token) return;
+  status(`Speaking ${langNames[language]} • ${voice.name}`,"good");
+ };
+
+ utterance.onend=()=>{
+  if(myToken!==token||!playing) return;
+  activeUtterance=null;
+
+  if(current<scenes.length-1){
+   current++;
+   render();
+   startNarration();
+  }else{
+   playing=false;
+   byId("playBtn").textContent="▶ Play narration";
+   status("Statistics lesson completed. Excellent work!","good");
+  }
+ };
+
+ utterance.onerror=e=>{
+  if(myToken!==token) return;
+  if(e.error==="canceled"||e.error==="interrupted") return;
+
+  playing=false;
+  activeUtterance=null;
+  byId("playBtn").textContent="▶ Play narration";
+  status(`Narration stopped: ${e.error}. Press Play to try again.`,"error");
+ };
+
+ window.speechSynthesis.speak(utterance);
+}
+
+function selectScene(index){
+ if(index<0||index>=scenes.length) return;
+
+ const wasPlaying=playing;
+ cancelSpeech();
+ playing=false;
+ current=index;
+ render();
+
+ if(wasPlaying){
+  startNarration();
+ }else{
+  byId("playBtn").textContent="▶ Play narration";
+  status("Scene changed. Press Play narration when ready.");
+ }
+}
+
+byId("playBtn").addEventListener("click",()=>{
+ if(playing) return;
+
+ if(
+  "speechSynthesis" in window &&
+  window.speechSynthesis.paused &&
+  activeUtterance
+ ){
+  playing=true;
+  window.speechSynthesis.resume();
+  byId("playBtn").textContent="▶ Playing...";
+  status("Narration resumed.","good");
+ }else{
+  startNarration();
+ }
+});
+
+byId("pauseBtn").addEventListener("click",()=>{
+ if(!playing||!("speechSynthesis" in window)) return;
+ window.speechSynthesis.pause();
+ playing=false;
+ byId("playBtn").textContent="▶ Resume narration";
+ status("Narration paused.");
+});
+
+byId("restartBtn").addEventListener("click",()=>{
+ cancelSpeech();
+ playing=false;
+ current=0;
+ render();
+ startNarration();
+});
+
+byId("previousBtn").addEventListener("click",()=>{
+ selectScene(current-1);
+});
+
+byId("nextBtn").addEventListener("click",()=>{
+ selectScene(current+1);
+});
+
+byId("language").addEventListener("change",()=>{
+ const wasPlaying=playing;
+ cancelSpeech();
+ playing=false;
+ byId("playBtn").textContent="▶ Play narration";
+
+ if(wasPlaying){
+  startNarration();
+ }else{
+  status(`${langNames[selectedLanguage()]} selected. Press Play narration.`);
+ }
+});
+
+byId("speed").addEventListener("change",()=>{
+ if(playing) startNarration();
+ else status("Narration speed updated.");
+});
+
+if("speechSynthesis" in window){
+ window.speechSynthesis.onvoiceschanged=()=>{
+  if(!playing) status("Voice list updated. Select a language and press Play.");
+ };
+}
+
+buildList();
+render();
+status("Ready. Choose a language and press Play narration.");
+</script>
+</html>
